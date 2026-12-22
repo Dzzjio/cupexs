@@ -68,6 +68,14 @@ h3 { font-weight: 500; letter-spacing: -.015em; line-height: 1.3; }
 .nav-soon { color: var(--muted); }
 .menu-button { display: none; min-height: 44px; padding: 0 4px; font-weight: 500; }
 
+/* Back to top, with a ring that fills along the page */
+.to-top { position: fixed; z-index: 15; right: clamp(16px, 2.4vw, 32px); bottom: calc(clamp(16px, 2.4vw, 32px) + env(safe-area-inset-bottom, 0px)); display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #fff; color: var(--ink); box-shadow: 0 4px 18px rgb(18 20 23 / .14); opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity .3s, transform .4s var(--ease), visibility 0s .3s, background .25s; }
+.to-top[data-visible] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.to-top:hover { background: var(--tint); }
+.to-top:active { transform: scale(.94); }
+.to-top-ring { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke: var(--line); stroke-width: 3; }
+.to-top-ring circle + circle { stroke: var(--ink); stroke-dasharray: 1.03; stroke-dashoffset: calc(1.03 * (1 - var(--progress, 0))); } /* Slightly longer than the circle, so a full ring closes without a seam */
+
 /* Home: opening screen */
 .hero { position: relative; display: flex; align-items: center; min-height: min(calc(100svh - var(--header)), 62vw, 960px); }
 .waves { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--ink); pointer-events: none; }
@@ -246,7 +254,7 @@ tbody th { font-weight: 500; }
 
 .site-footer { border-top: 1px solid var(--line); }
 .closing + .site-footer { border: 0; }
-.site-footer-grid { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px 48px; padding-block: 44px; }
+.site-footer-grid { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px 48px; padding-block: 44px 104px; } /* Leaves room for .to-top */
 .footer-brand { width: 190px; }
 .site-footer nav, .footer-contact { display: flex; flex-wrap: wrap; gap: 4px 32px; }
 .site-footer a { padding: 10px 0; color: var(--ink); font-weight: 400; text-decoration: none; }
@@ -297,6 +305,7 @@ tbody th { font-weight: 500; }
   h2 { font-size: clamp(24px, 7vw, 34px); }
 
   .waves { display: none; }
+  .to-top { width: 48px; height: 48px; }
   .hero-copy { padding-block: 20px 24px; }
   .hero-when { font-size: 16px; }
   .hero h1 { max-width: none; margin-top: 10px; font-size: clamp(30px, 9.6vw, 50px); }
