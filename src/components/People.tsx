@@ -7,7 +7,7 @@ export function People({ people }: { people: Person[] }) {
     <ul className="people">
       {people.map((p) => (
         <li key={p.name}>
-          <Image src={`/staff/${p.photo}`} alt="" width={240} height={240} sizes="160px" />
+          <Image src={`/staff/${p.photo}`} alt="" width={240} height={240} sizes="168px" />
           <h3>{p.name}</h3>
           <p>{p.role}</p>
           <a href={`mailto:${p.email}`} aria-label={`Email ${p.name}`}><Mail /></a>
