@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { NAV } from "@/data/site";
+import { NewTag } from "./NewTag";
 
 export function Header() {
   const pathname = usePathname();
@@ -31,6 +32,7 @@ export function Header() {
           {NAV.filter(({ href }) => href !== "/").map(({ href, label }) => (
             <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} onClick={close}>
               {label}
+              {href === "/cupexs-academy" && <NewTag entered={pathname === href} />}
             </Link>
           ))}
           <span className="nav-soon">Registration opens soon</span>

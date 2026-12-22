@@ -58,7 +58,7 @@ export function PhotoReel({ title, photos }: { title: string; photos: Photo[] })
         className="lightbox"
         aria-label={title}
         onClose={() => setZoomed(null)}
-        onClick={(e) => { if (e.target === e.currentTarget) dialog.current?.close(); }}
+        onClick={(e) => { if (!(e.target as Element).closest("img, figcaption")) dialog.current?.close(); }}
         onKeyDown={(e) => { if (e.key === "ArrowLeft") turn(-1); if (e.key === "ArrowRight") turn(1); }}
       >
         {photo && (

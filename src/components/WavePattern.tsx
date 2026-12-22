@@ -98,17 +98,16 @@ function draw(c: CanvasRenderingContext2D, w: number, h: number, t: number, left
   c.fill();
 }
 
-/** Decorative background for the opening screen, hidden on phones. The mouse ripples it like a finger in water. Rests while off screen, and stays still with reduced motion. */
-export function WavePattern() {
+/** Decorative background that fills its parent, to the right of the text matched by `beside`. Hidden on phones. The mouse ripples it like a finger in water. Rests while off screen, and stays still with reduced motion. */
+export function WavePattern({ beside }: { beside: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
     const context = canvas?.getContext("2d");
-    const hero = canvas?.parentElement;
-    const heading = hero?.querySelector("h1");
-    const intro = hero?.querySelector(".hero-lead");
-    if (!canvas || !context || !hero || !heading || !intro) return;
+    const area = canvas?.parentElement;
+    if (!canvas || !context || !area) return;
+    const texts = [...area.querySelectorAll(beside)];
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0, last = 0, clock = 2, visible = true, w = 0, h = 0, left = 0, owed = 0;
@@ -142,7 +141,7 @@ export function WavePattern() {
         text.selectNodeContents(el);
         return text.getBoundingClientRect().right - box.left + 16;
       };
-      left = Math.max(textEnd(heading), textEnd(intro));
+      left = Math.max(0, ...texts.map(textEnd));
       canvas.width = Math.round(w * ratio);
       canvas.height = Math.round(h * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -159,22 +158,21 @@ export function WavePattern() {
 
     const resize = new ResizeObserver(fit);
     resize.observe(canvas);
-    resize.observe(heading);
-    resize.observe(intro);
+    texts.forEach((el) => resize.observe(el));
     const watch = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; restart(); });
     watch.observe(canvas);
     still.addEventListener("change", restart);
-    hero.addEventListener("pointermove", move);
-    hero.addEventListener("pointerleave", leave);
+    area.addEventListener("pointermove", move);
+    area.addEventListener("pointerleave", leave);
     return () => {
       cancelAnimationFrame(frame);
       resize.disconnect();
       watch.disconnect();
       still.removeEventListener("change", restart);
-      hero.removeEventListener("pointermove", move);
-      hero.removeEventListener("pointerleave", leave);
+      area.removeEventListener("pointermove", move);
+      area.removeEventListener("pointerleave", leave);
     };
-  }, []);
+  }, [beside]);
 
   return <canvas ref={ref} className="waves" aria-hidden="true" />;
 }

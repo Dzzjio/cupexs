@@ -16,7 +16,7 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <WavePattern />
+        <WavePattern beside="h1, .hero-lead" />
         <div className="wrap hero-copy">
           <p className="hero-when">Tbilisi, Georgia, July 2027</p>
           <h1>Experimental Sciences, teamwork, and creative problem solving.</h1>
