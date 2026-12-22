@@ -32,17 +32,9 @@ function ProblemList({ id, title, problems }: { id: string; title: string; probl
 export default function Problems() {
   return (
     <>
-      <div className="page-head">
-        <div className="wrap page-head-row">
-          <div>
-            <h1>Problems for CupExS 2027</h1>
-            <p>Six problems to investigate for the Science Battle, and two for the Experimental Race.</p>
-          </div>
-          <a className="button button-blue" href={PDF} target="_blank" rel="noopener">Download as PDF</a>
-        </div>
-      </div>
+      <h1 className="sr-only">Problems for CupExS 2027</h1>
       <div className="wrap doc">
-        <TableOfContents items={TOC} />
+        <TableOfContents items={TOC} lead={<a className="button button-dark" href={PDF} target="_blank" rel="noopener">Download as PDF</a>} />
         <div className="doc-body">
           <ProblemList id="science-battle" title="Science Battle" problems={SCIENCE_BATTLE} />
           <ProblemList id="experimental-race" title="Experimental Race" problems={EXPERIMENTAL_RACE} />

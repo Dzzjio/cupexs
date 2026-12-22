@@ -7,7 +7,7 @@ import { Play } from "./Icons";
 type Props = { id: string; title: string; poster: string; showTitle?: boolean; sizes?: string };
 
 /** Shows a poster and loads the YouTube player only when it is asked for. */
-export function Video({ id, title, poster, showTitle = true, sizes = "(max-width: 1240px) 100vw, 1144px" }: Props) {
+export function Video({ id, title, poster, showTitle = true, sizes = "(max-width: 1600px) 100vw, 1472px" }: Props) {
   const [playing, setPlaying] = useState(false);
   if (playing) {
     return (

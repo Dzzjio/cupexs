@@ -22,18 +22,18 @@ export function Header() {
     <header className="site-header">
       <div className="wrap site-header-bar">
         <Link href="/" className="brand" onClick={close}>
-          <Image src="/logo.png" alt="CupExS home" width={900} height={365} sizes="160px" loading="eager" />
+          <Image src="/logo.png" alt="CupExS home" width={900} height={365} sizes="170px" loading="eager" />
         </Link>
         <button type="button" className="menu-button" aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen(!open)}>
           {open ? "Close" : "Menu"}
         </button>
         <nav id="site-nav" aria-label="Main" className={open ? "site-nav is-open" : "site-nav"}>
-          {NAV.map(({ href, label, tag }) => (
+          {NAV.filter(({ href }) => href !== "/").map(({ href, label }) => (
             <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} onClick={close}>
-              {label}{tag && <span className="nav-tag">{tag}</span>}
+              {label}
             </Link>
           ))}
-          <span className="nav-disabled">Registration<span className="nav-tag">Soon</span></span>
+          <span className="nav-soon">Registration opens soon</span>
         </nav>
       </div>
     </header>

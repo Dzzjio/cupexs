@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 export type TocItem = { id: string; label: string; children?: { id: string; label: string }[] };
 
 /** Side navigation that follows the reader. On small screens it folds into a bar under the header. */
-export function TableOfContents({ items, footer }: { items: TocItem[]; footer?: React.ReactNode }) {
+export function TableOfContents({ items, lead }: { items: TocItem[]; lead?: React.ReactNode }) {
   const flat = items.flatMap((i) => [i, ...(i.children ?? [])]);
   const ids = flat.map((i) => i.id).join(" ");
   const [active, setActive] = useState(flat[0].id);
@@ -61,13 +61,14 @@ export function TableOfContents({ items, footer }: { items: TocItem[]; footer?: 
 
   return (
     <>
+      {lead && <div className="toc-lead-small">{lead}</div>}
       <details className="toc-fold" ref={fold}>
         <summary><span>Table of contents</span><span className="toc-now">{flat.find((i) => i.id === active)?.label}</span></summary>
         <nav aria-label="Table of contents">{list}</nav>
       </details>
       <aside className="toc" ref={side}>
+        {lead && <div className="toc-lead">{lead}</div>}
         <nav aria-labelledby="toc-title"><h2 id="toc-title">Table of contents</h2>{list}</nav>
-        {footer}
       </aside>
     </>
   );

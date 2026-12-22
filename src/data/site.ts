@@ -5,7 +5,7 @@ export const NAV = [
   { href: "/", label: "Home" },
   { href: "/rules", label: "Rules" },
   { href: "/problems", label: "Problems" },
-  { href: "/cupexs-academy", label: "CupExS Academy", tag: "New" },
+  { href: "/cupexs-academy", label: "CupExS Academy" },
 ];
 
 export const STATS = [

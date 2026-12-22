@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-const DURATION = 500;
+const DURATION = 1000;
 const format = (n: number) => n.toLocaleString("en-US");
 
 /** Counts from 0 to `value` once the page opens. Screen readers and no-JS visitors get the final value. */

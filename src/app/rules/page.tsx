@@ -65,12 +65,7 @@ const DOC_SIZES = "(max-width: 900px) 100vw, 780px";
 export default function Rules() {
   return (
     <>
-      <div className="page-head">
-        <div className="wrap">
-          <h1>Rules</h1>
-          <p>Who can take part, how the tournament runs, and how scores are calculated.</p>
-        </div>
-      </div>
+      <h1 className="sr-only">CupExS rules</h1>
       <div className="wrap doc">
         <TableOfContents items={TOC} />
         <div className="doc-body">

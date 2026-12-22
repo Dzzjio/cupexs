@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ComicBook } from "@/components/ComicBook";
 import { CountUp } from "@/components/CountUp";
@@ -8,6 +7,7 @@ import { HostCity } from "@/components/HostCity";
 import { People } from "@/components/People";
 import { PhotoReel } from "@/components/PhotoReel";
 import { Video } from "@/components/Video";
+import { WavePattern } from "@/components/WavePattern";
 import { MOMENTS, STAFF, STATS, UPDATES } from "@/data/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -16,18 +16,15 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <div className="hero-photo">
-          <Image src="/moments/7.jpg" alt="Three orange model cars on the start line of the Experimental Race, spectators along both sides of the track" fill preload fetchPriority="high" sizes="100vw" />
-          <div className="wrap hero-copy">
-            <p className="hero-when">Tbilisi, Georgia, July 2027</p>
-            <h1>Experimental Sciences, teamwork, and creative problem solving.</h1>
-            <div className="actions">
-              <Link href="/problems" className="button button-white">View problems</Link>
-              <Link href="/rules" className="button button-ghost">Read rules</Link>
-            </div>
+        <WavePattern />
+        <div className="wrap hero-copy">
+          <p className="hero-when">Tbilisi, Georgia, July 2027</p>
+          <h1>Experimental Sciences, teamwork, and creative problem solving.</h1>
+          <p className="hero-lead">An international science tournament where students tackle real-world challenges through hands-on projects, creativity, and experimentation.</p>
+          <div className="actions">
+            <Link href="/problems" className="button button-dark">View problems</Link>
+            <Link href="/rules" className="button button-outline">Read rules</Link>
           </div>
-        </div>
-        <div className="wrap">
           <dl className="stats">
             {STATS.map((s) => (
               <div key={s.label}>

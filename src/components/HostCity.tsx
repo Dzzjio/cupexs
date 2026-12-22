@@ -13,7 +13,7 @@ export function HostCity() {
   const [current, setCurrent] = useState(0);
   const go = (step: number) => setCurrent((i) => (i + step + SLIDES.length) % SLIDES.length);
   return (
-    <section className="section">
+    <section className="section city">
       <div className="wrap">
         <div className="section-head">
           <h2>Host city: Tbilisi</h2>
@@ -26,7 +26,7 @@ export function HostCity() {
         <div className="city-stage">
           {current === 0
             ? <Video id="IXVt5bQ036E" title="Discover Tbilisi" poster={VIDEO.src} />
-            : <Image key={current} src={SLIDES[current].src} alt={SLIDES[current].alt} fill sizes="(max-width: 1240px) 100vw, 1144px" />}
+            : <Image key={current} src={SLIDES[current].src} alt={SLIDES[current].alt} fill sizes="(max-width: 1600px) 100vw, 1472px" />}
         </div>
         <div className="city-thumbs">
           {SLIDES.map((s, i) => (
