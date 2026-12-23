@@ -241,6 +241,8 @@ caption { padding-bottom: 12px; font-size: 19px; font-weight: 500; text-align: l
 th, td { padding: 13px 20px 13px 0; border-top: 1px solid var(--line); font-weight: 350; vertical-align: top; }
 thead th { border-top: 0; color: var(--muted); font-size: 15px; vertical-align: bottom; }
 tbody th { font-weight: 500; }
+/* Rows that share a spanning cell read as one group: a divider between them would run into its wrapped text. */
+tr:has(> [rowspan="2"]) + tr > * { border-top: 0; }
 .table-scroll th { white-space: nowrap; }
 .table-scroll { margin-top: 40px; overflow-x: auto; }
 .numeric tbody th { font-weight: 350; color: var(--text); }
