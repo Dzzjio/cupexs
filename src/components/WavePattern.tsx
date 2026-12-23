@@ -10,6 +10,7 @@ const ease = (from: number, to: number, value: number) => {
 };
 
 const spacing = (w: number) => Math.max(14, w / 80);
+const WORD_DOTS = 48; // Dots across the pattern when it spells a word
 
 const STEP = 1 / 120; // Seconds per water step
 const SPREAD = 0.02; // How fast ripples travel
@@ -18,8 +19,7 @@ const FINGER = 1.7; // Finger size, in dots
 const PUSH = 0.6; // How much water the finger moves
 
 /** Water surface with one height per dot, plus an empty border. Columns count from the right edge, like the dots. */
-function createWater(w: number, h: number) {
-  const gap = spacing(w);
+function createWater(w: number, h: number, gap: number) {
   const cols = Math.ceil(w / gap) + 2;
   const rows = Math.ceil(h / gap) + 2;
   const height = new Float32Array(cols * rows);
@@ -40,6 +40,7 @@ function createWater(w: number, h: number) {
   return {
     height,
     cols,
+    rows,
     touch(x: number, y: number) {
       target = { x: (w - x) / gap + 0.5, y: y / gap + 0.5 };
       finger ??= target;
@@ -65,9 +66,31 @@ function createWater(w: number, h: number) {
 
 type Water = ReturnType<typeof createWater>;
 
-/** Two wave sources meeting. Dots shrink to nothing towards the text, which ends at `left`, and the edges. Ripples in the water swell and nudge them. */
-function draw(c: CanvasRenderingContext2D, w: number, h: number, t: number, left: number, water: Water) {
-  const gap = spacing(w);
+/** How much of each dot the word covers, from 0 to 1, in the same order as the water. */
+function traceWord(word: string, font: string, w: number, h: number, gap: number, { cols, rows }: Water) {
+  const cover = new Float32Array(cols * rows);
+  const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  if (!c) return cover;
+  // One pixel per dot, with the last column on the right edge
+  const across = cols - 2, down = rows - 2;
+  c.canvas.width = across;
+  c.canvas.height = down;
+  c.font = `700 100px ${font}`;
+  const size = c.measureText(word);
+  const tall = size.actualBoundingBoxAscent + size.actualBoundingBoxDescent;
+  const scale = Math.min((w / gap) * 0.94 / size.width, (h / gap) * 0.8 / tall);
+  c.translate(across - w / gap / 2, h / gap / 2);
+  c.scale(scale, scale);
+  c.fillText(word, -size.width / 2, tall / 2 - size.actualBoundingBoxDescent);
+  const { data } = c.getImageData(0, 0, across, down);
+  for (let j = 0; j < down; j++) {
+    for (let i = 0; i < across; i++) cover[(j + 1) * cols + i + 1] = data[(j * across + across - 1 - i) * 4 + 3] / 255;
+  }
+  return cover;
+}
+
+/** Two wave sources meeting. Dots shrink to nothing towards the text, which ends at `left`, and the edges. Ripples in the water swell and nudge them. Dots covered by a word stay large, and the rest stay small. */
+function draw(c: CanvasRenderingContext2D, w: number, h: number, t: number, left: number, gap: number, water: Water, cover: Float32Array | null) {
   const { height, cols } = water;
   const k = TURN / (gap * 7.5);
   const width = w - left;
@@ -75,20 +98,24 @@ function draw(c: CanvasRenderingContext2D, w: number, h: number, t: number, left
   const ay = h * (0.3 + 0.05 * Math.cos(t * 0.17));
   const bx = left + width * (0.76 + 0.07 * Math.cos(t * 0.11));
   const by = h * (0.72 + 0.05 * Math.sin(t * 0.15));
-  const fadeTop = h * 0.13;
-  const fadeBottom = h * 0.15;
+  // A word needs its room, so only the open pattern gets the long fade
+  const fadeLeft = width * (cover ? 0.26 : 0.7);
+  const fadeTop = h * (cover ? 0.13 : 0.34);
+  const fadeBottom = h * (cover ? 0.15 : 0.36);
 
   c.clearRect(0, 0, w, h);
   c.beginPath();
   for (let y = gap / 2, row = 1; y < h; y += gap, row++) {
     const across = ease(0, fadeTop, y) * ease(h, h - fadeBottom, y);
-    if (across < 0.02) continue;
+    if (across < 0.005 && !cover) continue;
     for (let x = w - gap / 2, n = row * cols + 1; x > left; x -= gap, n++) {
-      const size = across * ease(left, left + width * 0.26, x);
+      const inside = cover ? cover[n] : 0;
+      const edge = across * ease(left, left + fadeLeft, x) * (cover ? ease(w, w - width * 0.12, x) : 1);
+      const size = Math.max(edge, inside);
       const wave = (Math.sin(k * Math.hypot(x - ax, y - ay) - t * 1.5) + Math.sin(k * Math.hypot(x - bx, y - by) - t * 1.5)) / 4 + 0.5;
-      const level = Math.max(0, Math.min(1.1, wave + height[n] * 0.6));
+      const level = Math.max(0, Math.min(1.1, (cover ? wave * 0.35 + inside * (0.95 - wave * 0.15) : wave) + height[n] * 0.6));
       const r = gap * (0.05 + 0.37 * level * level) * size;
-      if (r < 0.2) continue;
+      if (r < 0.1) continue;
       const px = x + (height[n + 1] - height[n - 1]) * gap * 0.7;
       const py = y - (height[n + cols] - height[n - cols]) * gap * 0.7;
       c.moveTo(px + r, py);
@@ -98,8 +125,8 @@ function draw(c: CanvasRenderingContext2D, w: number, h: number, t: number, left
   c.fill();
 }
 
-/** Decorative background that fills its parent, to the right of the text matched by `beside`. Hidden on phones. The mouse ripples it like a finger in water. Rests while off screen, and stays still with reduced motion. */
-export function WavePattern({ beside }: { beside: string }) {
+/** Decorative background that fills its parent, to the right of the text matched by `beside`. Hidden on phones. With `word`, the dots spell it across the whole parent instead, on phones too. The mouse ripples it like a finger in water. Rests while off screen, and stays still with reduced motion. */
+export function WavePattern({ beside, word }: { beside?: string; word?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -107,13 +134,14 @@ export function WavePattern({ beside }: { beside: string }) {
     const context = canvas?.getContext("2d");
     const area = canvas?.parentElement;
     if (!canvas || !context || !area) return;
-    const texts = [...area.querySelectorAll(beside)];
+    const texts = beside ? [...area.querySelectorAll(beside)] : [];
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0, last = 0, clock = 2, visible = true, w = 0, h = 0, left = 0, owed = 0;
+    let frame = 0, last = 0, clock = 2, visible = true, w = 0, h = 0, left = 0, gap = 0, owed = 0;
     let water: Water | null = null;
+    let cover: Float32Array | null = null;
 
-    const paint = () => { if (w && h && water) draw(context, w, h, clock, left, water); };
+    const paint = () => { if (w && h && water) draw(context, w, h, clock, left, gap, water, cover); };
     const tick = (now: number) => {
       if (last) {
         const passed = Math.min(0.05, (now - last) / 1000);
@@ -134,7 +162,9 @@ export function WavePattern({ beside }: { beside: string }) {
       const ratio = Math.min(2, window.devicePixelRatio || 1);
       w = canvas.clientWidth;
       h = canvas.clientHeight;
-      water = createWater(w, h);
+      gap = word ? Math.max(1, w / WORD_DOTS) : spacing(w);
+      water = createWater(w, h, gap);
+      cover = word && w && h ? traceWord(word, getComputedStyle(canvas).fontFamily, w, h, gap, water) : null;
       const box = canvas.getBoundingClientRect();
       const textEnd = (el: Element) => {
         const text = document.createRange();
@@ -156,6 +186,8 @@ export function WavePattern({ beside }: { beside: string }) {
     };
     const leave = () => water?.lift();
 
+    let gone = false;
+    if (word) document.fonts.ready.then(() => { if (!gone) fit(); });
     const resize = new ResizeObserver(fit);
     resize.observe(canvas);
     texts.forEach((el) => resize.observe(el));
@@ -165,6 +197,7 @@ export function WavePattern({ beside }: { beside: string }) {
     area.addEventListener("pointermove", move);
     area.addEventListener("pointerleave", leave);
     return () => {
+      gone = true;
       cancelAnimationFrame(frame);
       resize.disconnect();
       watch.disconnect();
@@ -172,7 +205,7 @@ export function WavePattern({ beside }: { beside: string }) {
       area.removeEventListener("pointermove", move);
       area.removeEventListener("pointerleave", leave);
     };
-  }, [beside]);
+  }, [beside, word]);
 
-  return <canvas ref={ref} className="waves" aria-hidden="true" />;
+  return <canvas ref={ref} className={word ? "waves waves-word" : "waves"} aria-hidden="true" />;
 }

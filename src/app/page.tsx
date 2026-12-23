@@ -87,16 +87,6 @@ export default function Home() {
       </section>
 
       <HostCity />
-
-      <section className="closing">
-        <div className="wrap section">
-          <div>
-            <h2>Ready to explore CupExS?</h2>
-            <p>Start with the problems and see what CupExS is about.</p>
-          </div>
-          <Link href="/problems" className="button button-white">Explore problems</Link>
-        </div>
-      </section>
     </>
   );
 }
